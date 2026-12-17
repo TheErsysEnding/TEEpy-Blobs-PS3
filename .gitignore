@@ -1,0 +1,12 @@
+build/
+build-*/
+pkgfiles/
+*.elf
+*.self
+*.pkg
+*.map
+test-results/
+build-test/
+hoerprobe*.wav
+tools/__pycache__/
+tools/.rpcs3-pid
