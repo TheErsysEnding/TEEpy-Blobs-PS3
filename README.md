@@ -20,7 +20,8 @@ More from TEE: [linktr.ee/theersysending](https://linktr.ee/theersysending)
 </p>
 <p align="center"><img src="docs/jelly.gif" alt="Jelly physics" width="380"></p>
 
-**Status: first version (1.0.0).** Tested in RPCS3; not yet tested on a real console.
+**Status: 1.0.0, free to play.** Runs on a real PS3 (TEE's console) and in RPCS3. Download it from the
+[releases](https://github.com/TheErsysEnding/TEEpy-Blobs-PS3/releases).
 
 ---
 
@@ -60,9 +61,12 @@ More from TEE: [linktr.ee/theersysending](https://linktr.ee/theersysending)
 
 ## Installing
 
-Install the package with Package Manager > Install Package Files: `teepy-blobs.gnpdrm.pkg` (finalized for PS3HEN
-and retail-style firmware) or `teepy-blobs.pkg` (debug package for CFW/DEX). The game appears as "TEEpy Blobs"
-(TEEB00001); its records and saved games live in its USRDIR (`save.dat`, `endless.sav`, `level.sav`).
+Download `TEEpy-Blobs-PS3-v1.0.0.pkg` from the [releases](https://github.com/TheErsysEnding/TEEpy-Blobs-PS3/releases)
+and install it with Package Manager > Install Package Files (from a USB stick or from `/dev_hdd0/packages`). This is
+the package that was tested on a real console. `TEEpy-Blobs-PS3-v1.0.0-finalized.pkg` is the same game as a
+finalized (retail-style) package for firmware that does not take the first one; it has not been tested on a console
+yet. The game appears as "TEEpy Blobs" (TEEB00001); its records and saved games live in its USRDIR (`save.dat`,
+`endless.sav`, `level.sav`). A build of your own (see below) gives `teepy-blobs.pkg` and `teepy-blobs.gnpdrm.pkg`.
 
 ## Building
 
