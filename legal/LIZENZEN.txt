@@ -1,8 +1,12 @@
 TEEpy Blobs - Lizenzen / Licences
 =================================
 
-Copyright (c) 2026 TheErsysEnding - MIT License
-Quelltext / source: github.com/TheErsysEnding  -  linktr.ee/theersysending
+Copyright (C) 2026 TheErsysEnding - GNU General Public License v3.0 (GPL-3.0)
+Wer das Spiel oder einen Umbau weitergibt, muss den Quelltext ebenfalls unter
+der GPL-3.0 veroeffentlichen. / Whoever distributes it or a work based on it
+must publish the source code under the GPL-3.0 too.
+Quelltext / source code: https://github.com/TheErsysEnding/TEEpy-Blobs-PS3
+Mehr / more: linktr.ee/theersysending
 
 Spiel, Grafiken, Musik und Sounds: TheErsysEnding (selbst erstellt bzw. mit den
 Werkzeugen im Quelltext erzeugt). Musik und Sounds sind a cappella: nur

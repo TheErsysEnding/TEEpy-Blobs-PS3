@@ -104,7 +104,9 @@ TEEpy Blobs is free and open source. If you like it, you can support it here:
 
 ## License
 
-MIT - see [LICENSE](LICENSE). Third-party parts (PSL1GHT, Tiny3D, the Ubuntu font) are listed in [NOTICE](NOTICE).
+GPL-3.0 - see [LICENSE](LICENSE). You may use, change and share TEEpy Blobs, but whoever distributes it or a work
+based on it must publish the complete source code under the GPL-3.0 as well. Third-party parts (PSL1GHT, Tiny3D,
+the Ubuntu font) are listed in [NOTICE](NOTICE).
 
 "PlayStation" and "PS3" are trademarks of Sony Interactive Entertainment. TEEpy Blobs is a fan-made homebrew game and
 is not affiliated with or endorsed by Sony.
