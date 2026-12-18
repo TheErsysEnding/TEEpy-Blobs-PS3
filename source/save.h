@@ -20,7 +20,8 @@ typedef struct {
 	u8 lang;              /* Index in tools/strings.py LANGS (0 Deutsch, 1 Englisch, ...) */
 	u8 seen_help;
 	u8 last_mode;         /* zuletzt gewaehlte Endlos-Schwierigkeit */
-	u8 pad[2];
+	u8 lang_chosen;       /* 1 = Sprache beim ersten Start gewaehlt (sonst fragt das Spiel beim Start) */
+	u8 pad[1];
 	u32 games;
 	u32 crc;
 } save_data;

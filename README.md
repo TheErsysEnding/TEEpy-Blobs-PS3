@@ -45,7 +45,8 @@ More from TEE: [linktr.ee/theersysending](https://linktr.ee/theersysending)
 - **Music and sounds without instruments.** Everything you hear is sung by synthetic voices (a cappella, generated
   by `tools/make_audio.py`) - no instruments, no samples, no recordings by anyone else.
 - **12 languages:** Deutsch, English, Español, Français, Italiano, Português, Polski, Türkçe, Nederlands, Svenska,
-  Русский, Українська. The first start uses the console's language.
+  Русский, Українська - chosen at the first start (the console's language is preselected) and kept; Settings >
+  Language changes it.
 - Vibration, screen shake, separate music and sound volumes.
 
 ## Controls

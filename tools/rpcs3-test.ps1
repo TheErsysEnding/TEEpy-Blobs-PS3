@@ -18,7 +18,8 @@ param(
   [string]$Rpcs3 = $env:RPCS3_DIR,
   [string]$Build = 'build-autotest165',
   [string]$AppId = 'TEEB00090',
-  [int]$TimeoutMin = 10
+  [int]$TimeoutMin = 10,
+  [switch]$Keep   # Spielordner behalten (Spielstand bleibt), nur die Paketdateien ueberschreiben
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Rpcs3 -or -not (Test-Path (Join-Path $Rpcs3 'rpcs3.exe'))) { throw 'RPCS3-Ordner fehlt: -Rpcs3 <Ordner> oder RPCS3_DIR setzen' }
@@ -36,8 +37,12 @@ foreach ($p in @(Get-Process rpcs3 -ErrorAction SilentlyContinue)) {
 
 $src = Join-Path $proj "$Build\pkg"
 if (-not (Test-Path (Join-Path $src 'USRDIR\EBOOT.BIN'))) { throw "kein Bau in $src" }
-if (Test-Path $game) { Remove-Item -Recurse -Force $game }
-Copy-Item -Recurse $src $game
+if ($Keep -and (Test-Path $game)) {
+  Copy-Item -Recurse -Force (Join-Path $src '*') $game
+} else {
+  if (Test-Path $game) { Remove-Item -Recurse -Force $game }
+  Copy-Item -Recurse $src $game
+}
 "Spielordner $game angelegt"
 
 $ttyStart = if (Test-Path $tty) { (Get-Item $tty).Length } else { 0 }

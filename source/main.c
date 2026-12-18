@@ -29,7 +29,7 @@
 
 #define L(id) (g_str[S.lang < LANG_COUNT ? S.lang : 1][id])
 
-enum { SC_TITLE = 0, SC_STAGES, SC_SETTINGS, SC_HELP, SC_GAME, SC_MODE, SC_SPLASH };
+enum { SC_TITLE = 0, SC_STAGES, SC_SETTINGS, SC_HELP, SC_GAME, SC_MODE, SC_SPLASH, SC_LANG };
 enum { OV_NONE = 0, OV_PAUSE, OV_END };
 
 static save_data S;
@@ -852,6 +852,64 @@ static void title_draw(void)
 #define SPLASH_SKIP 1.2f    /* so lange laesst er sich nicht wegdruecken */
 #define SPLASH_AUTO 12.0f   /* danach geht es von selbst weiter */
 
+/* ------------------------------------------------------------------ Sprache waehlen (erster Start) */
+
+#define LANG_COLS 3
+
+/* Pfeile bewegen die Auswahl, der Bildschirm wechselt sofort in die markierte Sprache; X speichert die Wahl */
+static void lang_update(u32 pr)
+{
+	int i = S.lang < LANG_COUNT ? S.lang : 1, rows = (LANG_COUNT + LANG_COLS - 1) / LANG_COLS, old = i;
+
+	if (next_screen >= 0)
+		return;
+	if (pr & IN_LEFT) i = (i % LANG_COLS) ? i - 1 : i + LANG_COLS - 1;
+	if (pr & IN_RIGHT) i = (i % LANG_COLS) != LANG_COLS - 1 ? i + 1 : i - (LANG_COLS - 1);
+	if (pr & IN_UP) i = (i - LANG_COLS + rows * LANG_COLS) % (rows * LANG_COLS);
+	if (pr & IN_DOWN) i = (i + LANG_COLS) % (rows * LANG_COLS);
+	if (i >= LANG_COUNT)
+		i = old;
+	if (i != old) {
+		S.lang = (u8)i;
+		play(snd_move, 0.5f);
+	}
+	if (pr & (IN_CROSS | IN_START)) {
+		S.lang_chosen = 1;
+		save_write(&S);
+		play(snd_ok, 0.7f);
+		splash_t = 0.0f;
+		go(SC_SPLASH);
+	}
+}
+
+static void lang_draw(void)
+{
+	float cw = 480, ch = 118, gx = 40, gy = 30, x0 = (1920 - (LANG_COLS * cw + (LANG_COLS - 1) * gx)) / 2, y0 = 250;
+	int i, sel = S.lang < LANG_COUNT ? S.lang : 1;
+
+	text_wave(960, 34, 100, "TEEpy Blobs", T, ALIGN_C);
+	text_glow(960, 150, fit_size(64, 1500, L(S_LANGUAGE)), L(S_LANGUAGE), 0xFFFFFFFF, rgba_a(0x6FE8FFFF, 0.6f), ALIGN_C);
+	for (i = 0; i < LANG_COUNT; i++) {
+		float x = x0 + (i % LANG_COLS) * (cw + gx), y = y0 + (i / LANG_COLS) * (ch + gy);
+		int on = i == sel;
+		float pulse = 0.7f + 0.3f * sinf(T * 5.0f);
+
+		panel(x, y, cw, ch, rgba_a(on ? 0x2A3C9AFF : 0x101642FF, 0.88f));
+		gfx_blend(GFX_BLEND_ADD);
+		panel_edge(x, y, cw, ch, rgba_a(on ? 0x6FE8FFFF : 0x5060B0FF, on ? pulse : 0.4f));
+		if (on)
+			spr(A_GLOW, x + cw / 2, y + ch / 2, cw * 1.4f, ch * 2.2f, 0, rgba_a(0x6FE8FFFF, 0.18f * pulse));
+		gfx_blend(GFX_BLEND_ALPHA);
+		if (on)
+			text_glow(x + cw / 2, y + ch / 2 - 33, fit_size(60, cw - 40, g_lang_name[i]), g_lang_name[i], 0xFFFFFFFF,
+				  rgba_a(0x6FE8FFFF, 0.6f), ALIGN_C);
+		else
+			text(x + cw / 2, y + ch / 2 - 29, fit_size(52, cw - 40, g_lang_name[i]), g_lang_name[i], 0xB8C4F0FF, ALIGN_C);
+	}
+	button_hint(60, 1010, BTN_DPAD, "", 32, 0xA8B4E0FF);
+	button_hint(160, 1010, BTN_X, L(S_SELECT), 32, 0xA8B4E0FF);
+}
+
 static void splash_update(u32 pr)
 {
 	splash_t += dt_frame;
@@ -1066,7 +1124,7 @@ static void settings_update(u32 pr, u32 rep)
 		case 1: { int v = S.sfx + d; if (v >= 0 && v <= 10) S.sfx = (u8)v; break; }
 		case 2: S.rumble = !S.rumble; if (S.rumble) { apply_settings(); input_rumble(0.6f, 0.25f); } break;
 		case 3: S.shake = !S.shake; break;
-		case 4: S.lang = (u8)((S.lang + d + LANG_COUNT) % LANG_COUNT); break;
+		case 4: S.lang = (u8)((S.lang + d + LANG_COUNT) % LANG_COUNT); S.lang_chosen = 1; break;
 		}
 		if (sel_set <= 4) {
 			apply_settings();
@@ -1079,9 +1137,9 @@ static void settings_update(u32 pr, u32 rep)
 				confirm_reset = 1;
 				play(snd_warn, 0.5f);
 			} else {
-				u8 m = S.music, s = S.sfx, r = S.rumble, sh = S.shake, l = S.lang;
+				u8 m = S.music, s = S.sfx, r = S.rumble, sh = S.shake, l = S.lang, lc = S.lang_chosen;
 				save_defaults(&S);
-				S.music = m; S.sfx = s; S.rumble = r; S.shake = sh; S.lang = l;
+				S.music = m; S.sfx = s; S.rumble = r; S.shake = sh; S.lang = l; S.lang_chosen = lc;
 				save_write(&S);
 				confirm_reset = 0;
 				play(snd_bolt, 0.6f);
@@ -1498,6 +1556,7 @@ static void update(void)
 	}
 	update_music();
 	switch (screen) {
+	case SC_LANG: lang_update(rep); break;
 	case SC_SPLASH: splash_update(pr); break;
 	case SC_MODE: mode_update(rep); break;
 	case SC_TITLE: update_demo(); title_update(pr); break;
@@ -1524,6 +1583,7 @@ static void render(void)
 	gfx_begin_frame(0x000000ff);
 	draw_background(T, screen == SC_GAME ? 1.0f : 0.9f);
 	switch (screen) {
+	case SC_LANG: lang_draw(); break;
 	case SC_SPLASH: splash_draw(); break;
 	case SC_MODE: mode_draw(); break;
 	case SC_TITLE: title_draw(); break;
@@ -1562,13 +1622,21 @@ static void autotest_step(void)
 	at_t += dt_frame;
 	at_frames++;
 	switch (at_stage) {
-	case 0: if (at_t > 3.0f) { at_shot("splash"); go(SC_TITLE); at_stage++; } break;
-	case 1: if (at_t > 6.5f) { at_shot("title"); sel_mode = 1; go(SC_MODE); at_stage++; } break;
-	case 2: if (at_t > 9.0f) { at_shot("mode"); go(SC_STAGES); at_stage++; } break;
-	case 3: if (at_t > 11.5f) { at_shot("stages"); sel_set = 4; go(SC_SETTINGS); at_stage++; } break;
-	case 4: if (at_t > 14.0f) { at_shot("settings"); S.lang = 0; go(SC_TITLE); at_stage++; } break;
-	case 5: if (at_t > 17.0f) { at_shot("title_de"); S.lang = 1; go(SC_HELP); at_stage++; } break;
-	case 6: if (at_t > 19.5f) { at_shot("help"); start_game(5); go(SC_GAME); at_stage++; } break;
+	case 0:
+		if (at_t > 2.5f && screen == SC_LANG && next_screen < 0) {
+			at_shot("language");
+			S.lang_chosen = 1;
+			save_write(&S);
+			go(SC_SPLASH);
+		}
+		if (at_t > 5.0f) { at_shot("splash"); go(SC_TITLE); at_stage++; }
+		break;
+	case 1: if (at_t > 8.0f) { at_shot("title"); sel_mode = 1; go(SC_MODE); at_stage++; } break;
+	case 2: if (at_t > 10.5f) { at_shot("mode"); go(SC_STAGES); at_stage++; } break;
+	case 3: if (at_t > 13.0f) { at_shot("stages"); sel_set = 4; go(SC_SETTINGS); at_stage++; } break;
+	case 4: if (at_t > 15.5f) { at_shot("settings"); S.lang = 0; go(SC_TITLE); at_stage++; } break;
+	case 5: if (at_t > 18.5f) { at_shot("title_de"); S.lang = 1; go(SC_HELP); at_stage++; } break;
+	case 6: if (at_t > 21.0f) { at_shot("help"); start_game(5); go(SC_GAME); at_stage++; } break;
 	case 7: if (at_t > 40.0f) { at_shot("stage6"); start_game(ENDLESS_STAGE(EM_NOLIMIT)); at_stage++; } break;
 	case 8: {
 		/* Foto, sobald der Turm deutlich ueber den Rand ragt (spaetestens bei 100 s) */
@@ -1692,6 +1760,9 @@ int main(int argc, const char *argv[])
 	dt_frame = 1.0f / gfx_refresh_hz();
 	game_init(&D, -1, (u32)sys_time_us());
 	refresh_saves();
+	/* erster Start: erst die Sprache waehlen (vorausgewaehlt die Systemsprache), danach nie wieder */
+	screen = S.lang_chosen ? SC_SPLASH : SC_LANG;
+	printf("SPRACHE: %s (%s)\n", S.lang_chosen ? "gespeichert, keine Auswahl" : "noch nicht gewaehlt -> Auswahl", g_lang_name[S.lang < LANG_COUNT ? S.lang : 1]);
 	last_flip_us = sys_time_us();
 
 	while (!quit_req && !sys_quit_requested()) {
